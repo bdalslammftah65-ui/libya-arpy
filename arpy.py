@@ -1268,13 +1268,63 @@ def cmd_doc_script(name: str):
 
 
 def cmd_clean_code(name: str):
+    import ast
     fp = resolve_file(name)
     if not fp:
         print(f"{C_ERR}{ar_fix(f'لم يتم العثور على الملف: {name}')}{RESET}")
         return
     raw = fp.read_text(encoding="utf-8", errors="ignore")
-    cleaned = "\n".join(ln.rstrip() for ln in raw.splitlines())
+    out_lines = []
+    for ln in raw.splitlines():
+        s = ln.rstrip()
+        if not s:
+            out_lines.append("")
+            continue
+        ind = s[:len(s) - len(s.lstrip())]
+        body = s.lstrip()
+        # حماية النصوص والتعليقات
+        strs = []
+        tmp = STR_PATTERN.sub(lambda m: (strs.append(m.group(0)), f"__S{len(strs)-1}__")[1], body)
+        cpart, comm = (tmp.split("#", 1)[0], "#" + tmp.split("#", 1)[1]) if "#" in tmp else (tmp, "")
+        cpart = re.sub(r"[ \t]{2,}", " ", cpart)
+        cpart = re.sub(r"\s*,\s*", ", ", cpart)
+        cpart = re.sub(r"\(\s+", "(", cpart)
+        cpart = re.sub(r"\s+\)", ")", cpart)
+        cpart = re.sub(r"\s+:", ":", cpart)
+        if "(" not in cpart:
+            cpart = re.sub(r"\s*([+\-*/%]=?|==|!=|>=|<=|=)\s*", r" \1 ", cpart)
+            cpart = re.sub(r"[ \t]{2,}", " ", cpart)
+        tmp = cpart.rstrip() + (" " + comm.strip() if comm else "")
+        for i, st in enumerate(strs):
+            tmp = tmp.replace(f"__S{i}__", st, 1)
+        out_lines.append(ind + tmp.rstrip())
+
+    cleaned = "\n".join(out_lines)
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip() + "\n"
+
+    # فحص الاستيرادات غير المستخدمة
+    unused = []
+    try:
+        tree = ast.parse(cleaned)
+        used_names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+        for node in tree.body:
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    as_name = alias.asname or alias.name.split(".")[0]
+                    if as_name not in used_names:
+                        unused.append((node.lineno, as_name))
+    except Exception:
+        pass
+
+    if unused:
+        names_str = ", ".join(u[1] for u in unused)
+        print(f"{C_STR}{ar_fix(f'[تنبيه] استيرادات غير مستخدمة: {names_str}')}{RESET}")
+        ans = input(ar_fix("حذف الاستيرادات غير المستخدمة؟ (نعم/لا): ")).strip()
+        if ans in ("نعم", "y", "yes", "ن"):
+            bad_lines = {u[0] for u in unused}
+            cleaned_lines = [l for i, l in enumerate(cleaned.splitlines(), 1) if i not in bad_lines]
+            cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(cleaned_lines)).strip() + "\n"
+
     fp.write_text(cleaned, encoding="utf-8")
     print(f"{C_KW}{ar_fix(f'تم تنظيف وتنسيق {fp.name} بنجاح.')}{RESET}")
 
