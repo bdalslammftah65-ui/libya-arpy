@@ -430,6 +430,12 @@ def smart_correct_buffer(buffer: list[str], ar_fix=None) -> None:
         for i, s in enumerate(strs):
             tmp = tmp.replace(f"__S{i}__", s, 1)
 
+        # إغلاق الدالة تلقائياً إذا جاءت اطبع مباشرة بعد أرجع
+        if tmp.startswith("اطبع(") and open_blocks > 0 and fixed_lines and fixed_lines[-1].lstrip().startswith("أرجع"):
+            fixed_lines.append("نهاية")
+            open_blocks -= 1
+            changes.append(f"سطر {idx}: إضافة (نهاية) لإغلاق الدالة قبل الطباعة")
+
         # حساب توازن البلوكات و"نهاية"
         if any(tmp.startswith(b) for b in ("إذا ", "إذا(", "لكل ", "بينما ", "دالة ", "صنف ", "حاول")):
             open_blocks += 1

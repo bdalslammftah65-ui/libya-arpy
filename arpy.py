@@ -281,6 +281,13 @@ LIBS = {ar: imp for ar, imp, _, _ in FAMOUS_100}
 PIP_MAP = {ar: pip_pkg for ar, _, pip_pkg, _ in FAMOUS_100}
 
 EXTRA_AR_KW = {
+    "إذا": "if",
+    "اذا": "if",
+    "وإلا_إذا": "elif",
+    "وإلا": "else",
+    "والا": "else",
+    "أدخل": "input",
+    "أرجع": "return",
     "النصوص": "string",
     "اختر": "choice",
     "ادمج": "join",
@@ -315,6 +322,18 @@ for _it in FAMOUS_EXTRA_300:
     if _it[1] not in _seen300:
         FAMOUS_100.append(_it)
         _seen300.add(_it[1])
+
+
+for _k, _v in {
+    "بينما": "while",
+    "حاول": "try",
+    "عدا": "except",
+    "أخيراً": "finally",
+    "أوقف": "break",
+    "استمر": "continue",
+    "رقم": "int",
+}.items():
+    KEYWORDS.setdefault(_k, _v)
 
 ALL_MAP = {**KEYWORDS, **LIBS}
 SORTED_KEYS = sorted(ALL_MAP.keys(), key=len, reverse=True)
@@ -391,9 +410,10 @@ def transpile(ar_code: str) -> str:
             indent = max(0, indent - 1)
             continue
         if use_end_blocks:
-            if s.startswith(("والا اذا", "والا", "الا", "اخيرا")):
+            tr_s = translate_line(s)
+            if tr_s.startswith(("elif ", "else:", "except", "finally:")):
                 indent = max(0, indent - 1)
-            py_line = ("    " * indent) + translate_line(s)
+            py_line = ("    " * indent) + tr_s
             out.append(py_line)
             if s.endswith(":"):
                 indent += 1
@@ -437,7 +457,11 @@ def run_arabic(ar_code: str, show_only: bool = False):
         msg_e = explain_error(e); log_arpy_error(msg_e); print(f"{C_ERR}{ar_fix(msg_e)}{RESET}")
         return
     try:
-        exec(compiled, {"__name__": "__main__"})
+        def _ar_print(*args, **kwargs):
+            print(*(ar_fix(str(a)) if isinstance(a, str) else a for a in args), **kwargs)
+        def _ar_input(prompt=""):
+            return input(ar_fix(str(prompt)) if prompt else "")
+        exec(compiled, {"__name__": "__main__", "print": _ar_print, "input": _ar_input})
     except Exception as e:
         tb = traceback.extract_tb(e.__traceback__)
         line_no = tb[-1].lineno if tb else "?"
@@ -1591,7 +1615,7 @@ def main():
                 last_cmd = cmd
             if cmd == "تراجع" and buffer:
                 REDO_STACK.append(buffer[-1])
-            if (cmd in ("اشرح", "شرح") and not buffer) or cmd.startswith(("اشرح ", "شرح ")):
+            if (cmd in ("اشرح", "شرح") and not buffer) or cmd.startswith("اشرح ") or (cmd.startswith("شرح ") and not cmd.split(" ", 1)[1].strip().isdigit()):
                 cmd_explain("" if " " not in cmd else cmd.split(" ", 1)[1])
                 continue
             if handle_addon_command(cmd, buffer, transpile, ar_fix, show_banner):
