@@ -1,12 +1,12 @@
 # 🇱🇾 LIBYA — مترجم بايثون العربي (arpy)
 
-[[https://img.shields.io/badge/License-MIT-yellow.svg]](LICENSE)
-[[https://img.shields.io/badge/Python-3.8%2B-blue.svg]](https://www.python.org/)
-[[https://img.shields.io/badge/Platform-Termux-green.svg]](https://termux.dev/)
-
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/Platform-Termux-green.svg)](https://termux.dev/)
+[![Version](https://img.shields.io/badge/version-1.0.0-orange.svg)](#-%D8%B3%D8%AC%D9%84-%D8%A7%D9%84%D8%AA%D8%BA%D9%8A%D9%8A%D8%B1%D8%A7%D8%AA-changelog)
+[![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](#-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D9%87%D9%85%D8%A9-contributing)
 
 > **الإصدار الحالي:** `v1.0.0` | **آخر تحديث:** `2026-12-15`
-
 
 أداة طرفية متكاملة للبرمجة بلغة بايثون باللغة العربية على **Termux**، تجمع بين مترجم فوري للأكواد العربية، ودليل يضم **300 مكتبة**، و**61 أمراً** للتطوير والأتمتة وبناء البوتات بدون الحاجة إلى IP أو سيرفر.
 
@@ -121,5 +121,5 @@ python3 arpy.py
 ### v1.0.0 — 2026-12-15
 - الإصدار الأول الكامل: مترجم بايثون عربي، 300 مكتبة، 61 أمراً مرقماً، المصحح الذكي، ومنشئ البوتات بدون IP.
 
-### 🏷️ الوسوم
+## 🏷️ الوسوم
 `#بايثون` `#بايثون_بالعربي` `#Termux` `#ليبيا` `#برمجة` `#بوتات` `#أتمتة` `#Python` `#LIBYA` `#ArabicPython`
