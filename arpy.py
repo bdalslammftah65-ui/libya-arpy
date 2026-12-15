@@ -338,7 +338,7 @@ for _k, _v in {
 ALL_MAP = {**KEYWORDS, **LIBS}
 SORTED_KEYS = sorted(ALL_MAP.keys(), key=len, reverse=True)
 PATTERN = re.compile(r"(?<!\w)(" + "|".join(map(re.escape, SORTED_KEYS)) + r")(?!\w)")
-STR_PATTERN = re.compile(r'(["\'])(?:\\.|(?!\1).)*\1')
+STR_PATTERN = re.compile(r'("""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|(["\'])(?:\\.|(?!\2).)*\2)')
 CHAR_NORM = str.maketrans({
     "\ufd3e": "(",
     "\ufd3f": ")",
@@ -946,25 +946,6 @@ def resolve_menu_num(cmd_str: str) -> str:
         print(f"{C_ERR}{ar_fix('لا يوجد أمر بهذا الرقم الآن (المتاح 01 إلى 61).')}{RESET}")
         return "__CANCEL__"
     return cmd_str
-    if s.isdigit():
-        n = int(s)
-        if str(n) in MENU_MAP:
-            base, needs_arg = MENU_MAP[str(n)]
-            print(f"{C_KW}▶ {ar_fix(f'تشغيل الأمر: {base}')}{RESET}")
-            if needs_arg:
-                val = input(ar_fix(f"أدخل المطلوب لأمر ({base}): ")).strip()
-                return f"{base} {val}".strip()
-            return base
-    return cmd_str
-    if s.isdigit():
-        n = int(s)
-        if str(n) in MENU_MAP:
-            base, needs_arg = MENU_MAP[str(n)]
-            if needs_arg:
-                val = input(ar_fix(f"أدخل المطلوب لأمر ({base}): ")).strip()
-                return f"{base} {val}".strip()
-            return base
-    return cmd_str
 
 
 EXPLAIN_MAP = {
@@ -1128,7 +1109,7 @@ def cmd_install_cmd(name: str):
     cmd_name = input(ar_fix(f"اكتب اسم الأمر المختصر في Termux (مثلاً {fp.stem}): ")).strip() or fp.stem
     bin_dir = Path(os.environ.get("PREFIX", "/data/data/com.termux/files/usr")) / "bin"
     target = bin_dir / cmd_name
-    runner = f'python3 "$HOME/arpy.py" "{fp}"' if fp.suffix == ".arpy" else f'python3 "{fp}" "$@"'
+    runner = f'python3 "{Path(__file__).resolve()}" "{fp}"' if fp.suffix == ".arpy" else f'python3 "{fp}" "$@"'
     target.write_text(f"#!/data/data/com.termux/files/usr/bin/sh\nexec {runner}\n", encoding="utf-8")
     target.chmod(0o755)
     print(f"{C_KW}{ar_fix(f'تم التثبيت! يمكنك الآن تشغيله من Termux مباشرة بكتابة: {cmd_name}')}{RESET}")
@@ -1175,7 +1156,7 @@ def cmd_fuzz_test(name: str):
     print(f"{C_INFO}{ar_fix(f'جاري اختبار {fp.name} بمدخلات تلقائية...')}{RESET}")
     tests = [("مدخل فارغ", "\n\n"), ("نص عشوائي", "اختبار\n123abc\n"), ("أرقام", "0\n-5\n999\n")]
     for label, inp in tests:
-        cmd_exec = [sys.executable, str(Path.home() / "arpy.py"), str(fp)] if fp.suffix == ".arpy" else [sys.executable, str(fp)]
+        cmd_exec = [sys.executable, str(Path(__file__).resolve()), str(fp)] if fp.suffix == ".arpy" else [sys.executable, str(fp)]
         try:
             res = subprocess.run(cmd_exec, input=inp, text=True, capture_output=True, timeout=4)
             status = f"{C_KW}نجح{RESET}" if res.returncode == 0 else f"{C_ERR}انهار (كود {res.returncode}){RESET}"
@@ -1382,6 +1363,10 @@ def cmd_site_monitor(url_arg: str):
             print(f"\n{C_INFO}{ar_fix('تم إيقاف المراقبة.')}{RESET}")
 
 def cmd_share_file(fname: str):
+    confirm = input(ar_fix("تحذير: الملف سيُرفع برابط عام (0x0.st). لا ترفع ملفات سرية. متابعة؟ (نعم/لا): ")).strip()
+    if confirm not in ("نعم", "ن", "y", "yes"):
+        print(f"{C_STR}{ar_fix('تم إلغاء الرفع.')}{RESET}")
+        return
     import subprocess
     p = Path(fname.strip())
     if not p.exists():
@@ -1396,16 +1381,9 @@ def cmd_share_file(fname: str):
     else:
         print(f"{C_ERR}{ar_fix('فشل الرفع: ' + (res.stderr or res.stdout).strip())}{RESET}")
 
-def _resolve_file(fname: str) -> Path | None:
-    p = Path(fname.strip())
-    if p.exists():
-        return p
-    p2 = SCRIPTS_DIR / fname.strip()
-    return p2 if p2.exists() else None
-
 def cmd_error_analyzer(fname: str):
     import re, subprocess, sys
-    p = _resolve_file(fname)
+    p = resolve_file(fname)
     if not p:
         print(f"{C_ERR}{ar_fix('الملف غير موجود.')}{RESET}")
         return
@@ -1444,7 +1422,7 @@ def cmd_error_analyzer(fname: str):
 
 def cmd_web_ui(fname: str):
     import html, http.server, subprocess, sys, urllib.parse
-    p = _resolve_file(fname)
+    p = resolve_file(fname)
     if not p:
         print(f"{C_ERR}{ar_fix('الملف غير موجود.')}{RESET}")
         return
@@ -1474,7 +1452,7 @@ def cmd_web_ui(fname: str):
             self.wfile.write(page.encode("utf-8"))
     print(f"{C_KW}{ar_fix(f'افتح المتصفح على: http://127.0.0.1:{port} (اضغط Ctrl+C للإيقاف)')}{RESET}")
     try:
-        http.server.HTTPServer(("0.0.0.0", port), Handler).serve_forever()
+        http.server.HTTPServer(("127.0.0.1", port), Handler).serve_forever()
     except KeyboardInterrupt:
         print(f"\n{C_INFO}{ar_fix('تم إيقاف واجهة الويب.')}{RESET}")
 
@@ -1605,7 +1583,7 @@ def cmd_scan_secrets(target: str):
 
 def cmd_export_reqs(fname: str):
     import ast, importlib.metadata, sys
-    p = _resolve_file(fname)
+    p = resolve_file(fname)
     if not p:
         print(f"{C_ERR}{ar_fix('الملف غير موجود.')}{RESET}")
         return
@@ -1690,8 +1668,7 @@ def main():
             if cmd.startswith("عرب "):
                 cmd_arabize(cmd.split(" ", 1)[1], buffer)
                 continue
-            if cmd not in ("خروج", "اخرج", ""):
-                bump_stat("إجمالي الأوامر")
+
                 if MACRO_ON and not cmd.startswith("ماكرو"):
                     MACRO_STEPS.append(cmd)
             if cmd == "احصائياتي" or cmd == "إحصائياتي":
