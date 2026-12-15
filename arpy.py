@@ -1641,6 +1641,10 @@ def main():
                 continue
             if cmd not in ("خروج", "اخرج"):
                 last_cmd = cmd
+            if cmd not in ("خروج", "اخرج", "") and not cmd.startswith(("00", "0", "قف")):
+                bump_stat("إجمالي الأوامر")
+                if MACRO_ON and not cmd.startswith("ماكرو"):
+                    MACRO_STEPS.append(cmd)
             if cmd == "تراجع" and buffer:
                 REDO_STACK.append(buffer[-1])
             if (cmd in ("اشرح", "شرح") and not buffer) or cmd.startswith("اشرح ") or (cmd.startswith("شرح ") and not cmd.split(" ", 1)[1].strip().isdigit()):
@@ -1665,10 +1669,6 @@ def main():
             if cmd == "عرب":
                 cmd_arabize("لصق", buffer)
                 continue
-            if cmd not in ("خروج", "اخرج", ""):
-                bump_stat("إجمالي الأوامر")
-                if MACRO_ON and not cmd.startswith("ماكرو"):
-                    MACRO_STEPS.append(cmd)
             if cmd.startswith("عرب "):
                 cmd_arabize(cmd.split(" ", 1)[1], buffer)
                 continue
