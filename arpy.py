@@ -1607,7 +1607,7 @@ def cmd_export_reqs(fname: str):
             reqs.append(f"{m}=={ver}")
         except importlib.metadata.PackageNotFoundError:
             reqs.append(m)
-    Path("requirements.txt").write_text("\n".join(reqs) + ("\n" if reqs else ""), encoding="utf-8")
+    (p.parent / "requirements.txt").write_text("\n".join(reqs) + ("\n" if reqs else ""), encoding="utf-8")
     print(f"{C_KW}{ar_fix(f'تم إنشاء requirements.txt ({len(reqs)} مكتبة).')}{RESET}")
 
 def main():
@@ -1665,12 +1665,14 @@ def main():
             if cmd == "عرب":
                 cmd_arabize("لصق", buffer)
                 continue
+            if cmd not in ("خروج", "اخرج", ""):
+                bump_stat("إجمالي الأوامر")
+                if MACRO_ON and not cmd.startswith("ماكرو"):
+                    MACRO_STEPS.append(cmd)
             if cmd.startswith("عرب "):
                 cmd_arabize(cmd.split(" ", 1)[1], buffer)
                 continue
 
-                if MACRO_ON and not cmd.startswith("ماكرو"):
-                    MACRO_STEPS.append(cmd)
             if cmd == "احصائياتي" or cmd == "إحصائياتي":
                 cmd_stats()
                 continue
