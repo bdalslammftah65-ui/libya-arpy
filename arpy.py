@@ -39,6 +39,7 @@ KEYWORDS = {
     "والا اذا": "elif",
     "لاشيء": "None",
     "استورد": "import",
+    "استيراد": "import",
     "اطبع": "print",
     "ادخل": "input",
     "طالما": "while",
@@ -323,6 +324,143 @@ for _it in FAMOUS_EXTRA_300:
         FAMOUS_100.append(_it)
         _seen300.add(_it[1])
 
+FAMOUS_CYBER_100 = [
+    ("ان_ماب", "nmap", "python-nmap", "فحص المنافذ والشبكات عبر Nmap"),
+    ("حزم_دي_بي_كي_تي", "dpkt", "dpkt", "تحليل وإنشاء حزم الشبكة بسرعة عالية"),
+    ("باي_شارك", "pyshark", "pyshark", "تحليل ملفات PCAP وحزم الشبكة عبر TShark"),
+    ("امباكيت", "impacket", "impacket", "بروتوكولات الشبكة SMB وKerberos وLDAP"),
+    ("عناوين_الشبكة", "netaddr", "netaddr", "معالجة وفحص عناوين IPv4/IPv6 وMAC"),
+    ("واجهات_الشبكة", "netifaces", "netifaces", "قراءة واجهات الشبكة وعناوينها"),
+    ("استعلام_دي_ان_اس", "dns", "dnspython", "استعلامات وفحص سجلات DNS"),
+    ("هويز", "whois", "python-whois", "استعلام بيانات تسجيل النطاقات WHOIS"),
+    ("اي_بي_هويز", "ipwhois", "ipwhois", "استعلام معلومات الشبكات وASN لعناوين IP"),
+    ("شودان", "shodan", "shodan", "البحث في Shodan عن الأجهزة والخدمات المكشوفة"),
+    ("سنسيس", "censys", "censys", "البحث في بيانات Censys للشهادات والمنافذ"),
+    ("فايروس_توتال", "vt", "vt-py", "فحص الملفات والروابط عبر VirusTotal"),
+    ("اس_ان_ام_بي", "pysnmp", "pysnmp", "فحص وإدارة الأجهزة عبر بروتوكول SNMP"),
+    ("دليل_ال_داب", "ldap3", "ldap3", "الاتصال وفحص خوادم LDAP وActive Directory"),
+    ("اوبن_اس_اس_ال", "OpenSSL", "pyOpenSSL", "إدارة وفحص شهادات SSL/TLS"),
+    ("شهادات_جذرية", "certifi", "certifi", "حزمة الشهادات الجذرية الموثوقة للتحقق"),
+    ("تشفير_كربتودوم", "Crypto", "pycryptodome", "خوارزميات التشفير الكلاسيكية والحديثة"),
+    ("ناكل_تشفير", "nacl", "PyNaCl", "التشفير عالي الأمان Libsodium"),
+    ("باس_ليب", "passlib", "passlib", "تجزئة وفحص كلمات المرور بأمان"),
+    ("تشفير_بي_كربت", "bcrypt", "bcrypt", "تشفير كلمات المرور بخوارزمية Bcrypt"),
+    ("ارجون2", "argon2", "argon2-cffi", "تجزئة كلمات المرور بخوارزمية Argon2"),
+    ("رموز_جي_دبليو_تي", "jwt", "PyJWT", "إنشاء وفحص رموز المصادقة JWT"),
+    ("توقيع_جوزيه", "jose", "python-jose", "توقيع وفحص رموز JWS وJWE وJWT"),
+    ("اوث_ليب", "authlib", "Authlib", "بناء وفحص مصادقة OAuth2 وOIDC"),
+    ("تحقق_ثنائي", "pyotp", "pyotp", "توليد والتحقق من رموز التحقق الثنائي 2FA"),
+    ("توقيع_خطير", "itsdangerous", "itsdangerous", "توقيع البيانات والرموز المؤقتة بأمان"),
+    ("خزنة_المفاتيح", "keyring", "keyring", "حفظ واسترجاع الأسرار من مخزن النظام الآمن"),
+    ("مفاتيح_فايدو2", "fido2", "fido2", "التعامل مع مفاتيح الأمان WebAuthn/FIDO2"),
+    ("محلل_ليف", "lief", "lief", "تحليل وتعديل ملفات ELF وPE وMach-O"),
+    ("محاكي_يونيكورن", "unicorn", "unicorn", "محاكي معالجات CPU لتحليل الأكواد الثنائية"),
+    ("تجميع_كيستون", "keystone", "keystone-engine", "تحويل لغة التجميع Assembly إلى بايت كود"),
+    ("تحليل_انغر", "angr", "angr", "التحليل الرمزي واكتشاف المسارات في البرامج الثنائية"),
+    ("رادار2_بايب", "r2pipe", "r2pipe", "أتمتة أداة الهندسة العكسية Radare2"),
+    ("ادوات_اي_ال_اف", "elftools", "pyelftools", "تحليل ملفات ELF ومعلومات التصحيح DWARF"),
+    ("فحص_اندرويد", "androguard", "androguard", "تحليل وفحص تطبيقات أندرويد APK وDEX"),
+    ("جنائي_ذاكرة", "volatility3", "volatility3", "التحليل الجنائي للذاكرة العشوائية RAM"),
+    ("نوع_الملف_الحقيقي", "magic", "python-magic", "تحديد نوع الملف الحقيقي من التوقيع الثنائي"),
+    ("تجزئة_ضبابية", "ssdeep", "ssdeep", "حساب التجزئة الضبابية للملفات المتشابهة"),
+    ("تشابه_البرمجيات", "tlsh", "python-tlsh", "تجزئة TLSH لاكتشاف التشابه في البرمجيات"),
+    ("فحص_الماكرو", "oletools", "oletools", "فحص ملفات أوفيس للكشف عن الماكرو الخبيث"),
+    ("محلل_بي_دي_اف_امن", "pdfminer", "pdfminer.six", "تحليل واستخراج محتوى ملفات PDF المشبوهة"),
+    ("بيانات_الصور_الخفية", "exifread", "ExifRead", "استخراج بيانات EXIF المخفية من الصور"),
+    ("جنائي_الاقراص", "pytsk3", "pytsk3", "التحليل الجنائي لأنظمة الملفات والأقراص"),
+    ("فحص_الفيرموير", "binwalk", "binwalk", "فحص واستخراج البرامج الثابتة Firmware"),
+    ("بناء_ثنائي", "construct", "construct", "تحليل وبناء الهياكل الثنائية المعقدة"),
+    ("عرض_سداسي", "hexdump", "hexdump", "عرض وتحليل البيانات بنظام الست عشري Hex"),
+    ("سلاسل_البتات", "bitstring", "bitstring", "معالجة وفحص البتات والبايتات بدقة"),
+    ("تدقيق_سيفتي", "safety", "safety", "فحص ثغرات المكتبات المثبتة في بايثون"),
+    ("تدقيق_الحزم", "pip_audit", "pip-audit", "تدقيق حزم بايثون لاكتشاف الثغرات المعروفة CVE"),
+    ("فحص_سيمغريب", "semgrep", "semgrep", "فحص الكود الساكن لاكتشاف الأنماط غير الآمنة"),
+    ("كشف_الاسرار", "detect_secrets", "detect-secrets", "اكتشاف المفاتيح وكلمات السر المسربة في الكود"),
+    ("كشف_ملفات_حساسة", "dodgy", "dodgy", "فحص المشاريع بحثاً عن ملفات وأسرار حساسة"),
+    ("حماية_اكس_ام_ال", "defusedxml", "defusedxml", "تحليل XML بأمان ومنع هجمات XXE"),
+    ("تنقية_المدخلات", "bleach", "bleach", "تنظيف مدخلات HTML ومنع ثغرات XSS"),
+    ("منقي_سريع", "nh3", "nh3", "تنظيف HTML بسرعة وأمان بلغة Rust"),
+    ("مدقق_الروابط", "validators", "validators", "التحقق الآمن من الروابط والإيميلات وIP"),
+    ("مارشميلو", "marshmallow", "marshmallow", "التحقق من بنية البيانات قبل معالجتها"),
+    ("حارس_سيربيروس", "cerberus", "Cerberus", "قواعد تحقق مخصصة لمدخلات المستخدم"),
+    ("مخطط_جيسون", "jsonschema", "jsonschema", "فحص مطابقة JSON للمخطط الأمني"),
+    ("محدد_الطلبات", "limits", "limits", "تحديد معدل الطلبات لمنع هجمات الإغراق"),
+    ("ابطاء_الطلبات", "slowapi", "slowapi", "حماية واجهات API من الطلبات المتكررة"),
+    ("بروكسي_اعتراض", "mitmproxy", "mitmproxy", "اعتراض وتحليل حركة HTTP/HTTPS"),
+    ("يورل_ليب3", "urllib3", "urllib3", "عميل HTTP منخفض المستوى مع تحكم TLS"),
+    ("كلاود_سكرابر", "cloudscraper", "cloudscraper", "التعامل مع تحديات الحماية أثناء الفحص"),
+    ("كاشف_واف", "wafw00f", "wafw00f", "التعرف على جدران حماية تطبيقات الويب WAF"),
+    ("فاحص_اس_اس_ال", "sslyze", "sslyze", "فحص إعدادات وثغرات شهادات SSL/TLS"),
+    ("مكتبة_تي_ال_اس", "tlslite", "tlslite-ng", "تنفيذ واختبار بروتوكول TLS برمجياً"),
+    ("محلل_ايه_اس_ان1", "pyasn1", "pyasn1", "تحليل شهادات X.509 وهياكل ASN.1"),
+    ("قارئ_شهادات", "asn1crypto", "asn1crypto", "قراءة الشهادات الرقمية والتوقيعات بسرعة"),
+    ("استخراج_النطاق", "tldextract", "tldextract", "فصل النطاقات لاكتشاف روابط التصيد"),
+    ("كشف_التضليل", "idna", "idna", "كشف النطاقات المضللة بترميز Punycode"),
+    ("مدقق_البريد", "email_validator", "email-validator", "التحقق من صحة وسلامة البريد الإلكتروني"),
+    ("توقيع_دي_كيم", "dkim", "dkimpy", "التحقق من توقيع البريد الإلكتروني DKIM"),
+    ("سجل_اس_بي_اف", "spf", "pyspf", "التحقق من سجلات حماية البريد SPF"),
+    ("معيار_ستيكس2", "stix2", "stix2", "تمثيل وتبادل مؤشرات التهديد السيبراني STIX"),
+    ("عميل_تاكسي2", "taxii2client", "taxii2-client", "جلب تغذيات التهديدات عبر TAXII"),
+    ("منصة_ميسب", "pymisp", "pymisp", "الاتصال بمنصة مشاركة التهديدات MISP"),
+    ("قواعد_سيغما", "sigma", "pysigma", "تحويل قواعد اكتشاف التهديدات Sigma"),
+    ("سجلات_الاستيك", "elasticsearch", "elasticsearch", "البحث وتحليل سجلات الأمان الضخمة SIEM"),
+    ("سجلات_اوبن_سيرش", "opensearchpy", "opensearch-py", "تحليل سجلات الحوادث والأمان"),
+    ("سجلات_ويندوز", "Evtx", "python-evtx", "قراءة وتحليل سجلات أحداث ويندوز EVTX"),
+    ("فازينغ_اثريس", "atheris", "atheris", "اختبار Fuzzing لاكتشاف أخطاء بايثون"),
+    ("اختبار_احتمالي", "hypothesis", "hypothesis", "توليد مدخلات عشوائية لاختبار متانة الكود"),
+    ("فازينغ_شبكات", "boofuzz", "boofuzz", "اختبار Fuzzing لبروتوكولات الشبكة"),
+    ("فابريك_اس_اس_اتش", "fabric", "fabric", "تنفيذ أوامر الإدارة والفحص عن بُعد عبر SSH"),
+    ("نت_ميكو", "netmiko", "netmiko", "أتمتة وفحص أجهزة الشبكة والراوترات"),
+    ("نابالم_شبكات", "napalm", "napalm", "جمع وفحص إعدادات أجهزة الشبكة"),
+    ("شركة_الماك", "mac_vendor_lookup", "mac-vendor-lookup", "معرفة الشركة المصنعة من عنوان MAC"),
+    ("موقع_الاي_بي", "geoip2", "geoip2", "تحديد الموقع الجغرافي لعناوين IP"),
+    ("قاعدة_ماكسمايند", "maxminddb", "maxminddb", "قراءة قواعد بيانات GeoIP بسرعة عالية"),
+    ("فحص_الهواتف", "phonenumbers", "phonenumbers", "فحص وتحليل أرقام الهواتف وشبكاتها"),
+    ("خادم_اف_تي_بي_تجريبي", "pyftpdlib", "pyftpdlib", "اختبار ومحاكاة خوادم FTP"),
+    ("خادم_بريد_تجريبي", "aiosmtpd", "aiosmtpd", "اختبار ومحاكاة خوادم البريد SMTP"),
+    ("مراقب_نواة_لينكس", "pyinotify", "pyinotify", "مراقبة أحداث نظام الملفات في لينكس"),
+    ("تشفير_ملفات_ايه_اي_اس", "pyAesCrypt", "pyAesCrypt", "تشفير وفك تشفير الملفات بـ AES256"),
+    ("تشفير_جي_بي_جي", "gnupg", "python-gnupg", "التشفير والتوقيع الرقمي عبر GPG"),
+    ("تخزين_سري_لينكس", "secretstorage", "SecretStorage", "الوصول الآمن لمفاتيح النظام في لينكس"),
+    ("بروكسي_سوكس", "socks", "PySocks", "توجيه الاتصالات عبر بروكسي SOCKS/Tor"),
+    ("تحكم_تور", "stem", "stem", "التحكم وفحص شبكة Tor برمجياً"),
+    ("باي_كيرل", "pycurl", "pycurl", "فحص الروابط والبروتوكولات عبر libcurl"),
+    ("محلل_الحظر", "adblockparser", "adblockparser", "تحليل قوائم حظر النطاقات الضارة"),
+    ("تشفير_ار_اس_ايه", "rsa", "rsa", "تنفيذ التشفير والتوقيع الرقمي RSA"),
+    ("توقيع_منحنيات", "ecdsa", "ecdsa", "التوقيع الرقمي بالمنحنيات الإهليلجية ECDSA"),
+    ("محلل_زد3", "z3", "z3-solver", "حل القيود المنطقية في الهندسة العكسية"),
+    ("سكابي_حزم", "scapy", "scapy", "بناء والتقاط وتحليل حزم الشبكة"),
+    ("باراميكو_اس_اس_اتش", "paramiko", "paramiko", "الاتصال الآمن والتحكم عبر SSH/SFTP"),
+    ("كريبتوغرافي_امان", "cryptography", "cryptography", "التشفير الحديث AES وRSA والتوقيعات"),
+    ("توليد_مشاريع_امان", "requests_ratelimiter", "requests-ratelimiter", "ضبط معدل طلبات الفحص الأمني"),
+    ("التقاط_الحزم", "pcapy", "pcapy-ng", "التقاط حزم الشبكة المباشرة من الواجهة"),
+    ("تحليل_التدفق", "nfstream", "nfstream", "تحليل تدفقات الشبكة واكتشاف الأنماط"),
+    ("تحكم_اس_اس_اتش_سريع", "asyncssh", "asyncssh", "بناء وفحص اتصالات SSH غير المتزامنة"),
+    ("قياس_قوة_الباسورد", "zxcvbn", "zxcvbn", "قياس قوة كلمات المرور وكشف الضعف"),
+    ("توليد_عبارات_مرور", "xkcdpass", "xkcdpass", "توليد عبارات مرور قوية وآمنة"),
+    ("تحليل_قواعد_يارا", "plyara", "plyara", "تحليل وبناء قواعد YARA الأمنية"),
+    ("استخراج_روابط_فحص", "urlextract", "urlextract", "استخراج الروابط من النصوص والملفات المشبوهة"),
+    ("تحليل_بريد_تصيد", "mailparser", "mail-parser", "تحليل رسائل البريد المشبوهة والتصيد"),
+    ("شهادات_اكمي", "acme", "acme", "أتمتة شهادات الأمان SSL/ACME"),
+    ("تشفير_او_اس_كربتو", "oscrypto", "oscrypto", "عمليات التشفير عبر مكتبات النظام"),
+    ("حساب_الشبكات", "ipcalc", "ipcalc", "حساب الشبكات الفرعية والأقنعة IP"),
+    ("حماية_الكود_باي_ارمور", "pyarmor", "pyarmor", "تشفير وحماية أكواد بايثون"),
+    ("تحكم_نتكونف", "ncclient", "ncclient", "التحكم الآمن بأجهزة الشبكة عبر NETCONF"),
+    ("سكرابلي_شبكات", "scrapli", "scrapli", "اتصالات SSH السريعة لأجهزة الشبكة"),
+]
+_seen400_imp = {x[1] for x in FAMOUS_100}
+_seen400_ar = {x[0] for x in FAMOUS_100}
+for _cit in FAMOUS_CYBER_100:
+    if len(FAMOUS_100) >= 400:
+        break
+    if _cit[1] not in _seen400_imp and _cit[0] not in _seen400_ar:
+        FAMOUS_100.append(_cit)
+        _seen400_imp.add(_cit[1])
+        _seen400_ar.add(_cit[0])
+LIBS.update({ar: imp for ar, imp, _, _ in FAMOUS_100})
+PIP_MAP.update({ar: pip_pkg for ar, _, pip_pkg, _ in FAMOUS_100})
+
+
 
 for _k, _v in {
     "بينما": "while",
@@ -395,7 +533,39 @@ def translate_line(line: str) -> str:
     return temp
 
 
+
+import difflib as _difflib
+import time as _time
+
+INVIS_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
+LIST_NUM_RE = re.compile(r"^\s*\d+[.)]\s+(?=[\u0600-\u06FFa-zA-Z_])")
+SESSION_FILE = Path.home() / ".arpy_session.ar"
+
+def _save_session(buf):
+    try:
+        if buf:
+            SESSION_FILE.write_text("\n".join(buf), encoding="utf-8")
+        elif SESSION_FILE.exists():
+            SESSION_FILE.unlink()
+    except Exception:
+        pass
+
+def _auto_fix_kw(src_line: str):
+    words = re.findall(r"[\u0600-\u06FF_]+", src_line or "")
+    for w in words:
+        if w not in ALL_MAP:
+            m = _difflib.get_close_matches(w, list(ALL_MAP.keys()), n=1, cutoff=0.72)
+            if m:
+                fixed = re.sub(rf"(?<![\u0600-\u06FF_]){re.escape(w)}(?![\u0600-\u06FF_])", m[0], src_line, count=1)
+                return fixed, w, m[0]
+    return None, None, None
+
+def _suggest_kw_for_line(src_line: str) -> str:
+    _, w, m = _auto_fix_kw(src_line)
+    return f" | هل تقصد: {m}؟" if m else ""
+
 def transpile(ar_code: str) -> str:
+    ar_code = INVIS_RE.sub("", ar_code)
     lines = ar_code.splitlines()
     use_end_blocks = any(l.strip() == "نهاية" for l in lines)
     out = []
@@ -444,7 +614,7 @@ def explain_error(err: Exception) -> str:
     return f"[خطأ أثناء التشغيل] {type(err).__name__}: {msg}"
 
 
-def run_arabic(ar_code: str, show_only: bool = False):
+def run_arabic(ar_code: str, show_only: bool = False, ns: dict | None = None, _retry: bool = False):
     py_code = transpile(ar_code)
     if show_only:
         print(f"\n{C_INFO}{ar_fix('--- الكود المترجم إلى بايثون ---')}{RESET}")
@@ -454,18 +624,37 @@ def run_arabic(ar_code: str, show_only: bool = False):
     try:
         compiled = compile(py_code, "<سكربت_عربي>", "exec")
     except Exception as e:
-        msg_e = explain_error(e); log_arpy_error(msg_e); print(f"{C_ERR}{ar_fix(msg_e)}{RESET}")
+        if not _retry:
+            fixed, w_old, w_new = _auto_fix_kw(ar_code)
+            if fixed and fixed != ar_code:
+                print(f"{C_KW}│ {RESET}{C_INFO}✨ {ar_fix(f'{w_old} ← {w_new}')}{RESET}")
+                return run_arabic(fixed, show_only=show_only, ns=ns, _retry=True)
+        msg_e = explain_error(e) + _suggest_kw_for_line(ar_code); log_arpy_error(msg_e); print(f"{C_KW}│ {RESET}{C_ERR}{ar_fix(msg_e)}{RESET}"); print(f"{C_KW}╰──{RESET}")
         return
     try:
         def _ar_print(*args, **kwargs):
-            print(*(ar_fix(str(a)) if isinstance(a, str) else a for a in args), **kwargs)
+            sep = kwargs.pop("sep", " ")
+            out_s = sep.join(ar_fix(str(a)) if isinstance(a, str) else str(a) for a in args)
+            pref = f"{C_KW}│ {RESET}"
+            print("\n".join(pref + ln for ln in out_s.split("\n")), **kwargs)
         def _ar_input(prompt=""):
-            return input(ar_fix(str(prompt)) if prompt else "")
-        exec(compiled, {"__name__": "__main__", "print": _ar_print, "input": _ar_input})
+            return input(f"{C_KW}│ {RESET}" + (ar_fix(str(prompt)) if prompt else ""))
+        _env = ns if ns is not None else {"__name__": "__main__"}
+        _env["print"] = _ar_print
+        _env["input"] = _ar_input
+        _t0 = _time.perf_counter()
+        exec(compiled, _env)
+        print(f"{C_KW}│ {RESET}{C_INFO}⏱ {_time.perf_counter() - _t0:.4f}s{RESET}")
+        print(f"{C_KW}╰──{RESET}")
     except Exception as e:
+        if not _retry and isinstance(e, NameError):
+            fixed, w_old, w_new = _auto_fix_kw(ar_code)
+            if fixed and fixed != ar_code:
+                print(f"{C_KW}│ {RESET}{C_INFO}✨ {ar_fix(f'{w_old} ← {w_new}')}{RESET}")
+                return run_arabic(fixed, show_only=show_only, ns=ns, _retry=True)
         tb = traceback.extract_tb(e.__traceback__)
         line_no = tb[-1].lineno if tb else "?"
-        msg_e = f'في السطر {line_no}: {explain_error(e)}'; log_arpy_error(msg_e); print(f"{C_ERR}{ar_fix(msg_e)}{RESET}")
+        msg_e = f'في السطر {line_no}: {explain_error(e)}{_suggest_kw_for_line(ar_code)}'; log_arpy_error(msg_e); print(f"{C_KW}│ {RESET}{C_ERR}{ar_fix(msg_e)}{RESET}"); print(f"{C_KW}╰──{RESET}")
 
 
 def norm_ar(s: str) -> str:
@@ -836,7 +1025,7 @@ def show_help():
         ("12", "عرب <ملف>", "ترجمة ملف بايثون إنجليزي إلى العربية"),
         ("13", "افحص <ملف>", "فحص السكربت من النقص والأكواد الخبيثة"),
         ("14", "خصص <ملف>", "استبدال الروابط والأرقام في السكربت بقيمك"),
-        ("15", "دليل / مكتبات", "عرض أشهر 300 مكتبة (أو: .15)"),
+        ("15", "دليل / مكتبات", "عرض أشهر 400 مكتبة (أو: .15)"),
         ("16", "ثبت <اسم>", "تثبيت مكتبة فورا (مثل: ثبت الطلبات)"),
         ("17", "خروج", "إغلاق البرنامج"),
     ]
@@ -1612,7 +1801,20 @@ def cmd_export_reqs(fname: str):
 
 def main():
     if len(sys.argv) > 1:
-        with open(sys.argv[1], "r", encoding="utf-8") as f:
+        arg1 = sys.argv[1]
+        if arg1 in ("-c", "--code") and len(sys.argv) > 2:
+            run_arabic(sys.argv[2])
+            return
+        if arg1 == "--export" and len(sys.argv) > 2:
+            src = Path(sys.argv[2])
+            out_p = Path(sys.argv[3]) if len(sys.argv) > 3 else src.with_suffix(".py")
+            out_p.write_text("# -*- coding: utf-8 -*-\n" + transpile(src.read_text(encoding="utf-8")), encoding="utf-8")
+            print(f"{C_KW}{ar_fix(f'تم تصدير {out_p.name} بنجاح.')}{RESET}")
+            return
+        if arg1 in ("-h", "--help"):
+            print(ar_fix("الاستخدام: arpy [ملف.ar | -c 'كود' | --export ملف.ar]"))
+            return
+        with open(arg1, "r", encoding="utf-8") as f:
             run_arabic(f.read())
         return
 
@@ -1620,11 +1822,21 @@ def main():
     show_banner()
     print(f"{C_INFO}{ar_fix('اكتب 000 للتعريف الشامل، أو مساعدة أو دليل، ونفذ للتشغيل')}{RESET}")
     buffer = []
+    if SESSION_FILE.exists():
+        try:
+            saved = [ln for ln in SESSION_FILE.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            if saved:
+                buffer = saved
+                print(f"{C_INFO}{ar_fix(f'[استرجاع] تم تحميل {len(buffer)} أسطر من الجلسة السابقة (اكتب مسح لتصفيرها).')}{RESET}")
+        except Exception:
+            pass
+    repl_mode = True
+    repl_ns = {"__name__": "__main__"}
     last_cmd = ""
     try:
         while True:
             try:
-                line = input(f"\001{C_KW}\002╭─▶ \001{RESET}\002" if not buffer else f"\001{C_NUM}\002│ ▸▶ \001{RESET}\002")
+                line = input(f"\001{C_NUM}\002[{len(buffer)}]│ ▸▶ \001{RESET}\002" if buffer else (f"\001{C_STR}\002╭⚡▶ \001{RESET}\002" if repl_mode else f"\001{C_KW}\002╭─▶ \001{RESET}\002"))
             except (EOFError, KeyboardInterrupt):
                 print(f"\n{ar_fix('مع السلامة.')}")
                 break
@@ -1817,9 +2029,17 @@ def main():
             if cmd.startswith("ثبت "):
                 install_pkg(cmd.split(" ", 1)[1])
                 continue
+            if cmd in ("فوري", "repl"):
+                repl_mode = not repl_mode
+                st = "مفعّل ⚡ (Enter ينفّذ مباشرة)" if repl_mode else "متوقف (الوضع التقليدي)"
+                print(f"{C_INFO}{ar_fix(f'الوضع الفوري: {st}')}{RESET}")
+                continue
             if cmd in ("مسح", "نظف"):
                 buffer.clear()
-                print(f"{C_INFO}{ar_fix('تم مسح السكربت.')}{RESET}")
+                repl_ns.clear()
+                repl_ns["__name__"] = "__main__"
+                _save_session(buffer)
+                print(f"{C_INFO}{ar_fix('تم مسح السكربت والذاكرة.')}{RESET}")
                 continue
             if cmd == "اعرض":
                 print(f"{C_KW}╰──▶{RESET}")
@@ -1829,13 +2049,21 @@ def main():
                 if not buffer:
                     print(f"{C_STR}{ar_fix('المحرر فارغ، اكتب كوداً أو اكتب امثلة للتجربة.')}{RESET}")
                     continue
-                print(f"{C_KW}╰──▶{RESET}")
                 run_arabic("\n".join(buffer))
                 buffer.clear()
+                _save_session(buffer)
                 continue
             if not buffer and maybe_suggest_typo(cmd):
                 continue
-            buffer.append(line)
+            clean_ln = LIST_NUM_RE.sub("", INVIS_RE.sub("", line))
+            _s = clean_ln.strip()
+            _is_block = _s.endswith(":") or any(_s.startswith(k) for k in ("دالة ", "إذا ", "اذا ", "لو ", "لكل ", "بينما ", "حاول", "صنف "))
+            if repl_mode and not buffer and not _is_block:
+                if _s:
+                    run_arabic(clean_ln, ns=repl_ns)
+                continue
+            buffer.append(clean_ln)
+            _save_session(buffer)
 
 
     finally:
