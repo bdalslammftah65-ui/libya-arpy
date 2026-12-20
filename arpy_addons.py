@@ -1056,6 +1056,9 @@ def handle_addon_command(cmd: str, buffer: list[str], transpile_fn=None, ar_fix=
         edit_line(buffer, arg, ar_fix); return True
     if op == "قاموس":
         show_dictionary(ar_fix); return True
+    if op in ("سكربتات", "سكربتات_جاهزة"):
+        from arpy_scripts import scripts_menu
+        scripts_menu(buffer, arg, ar_fix); return True
     if op in ("قوالب", "قالب"):
         templates_menu(buffer, arg, ar_fix); return True
     if op == "تجهيز":

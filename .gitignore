@@ -3,3 +3,7 @@ __pycache__/
 *.bak
 .venv/
 .env
+arpy_scripts/.stats.json
+arpy_scripts/temp_paste.py
+arpy_backup_*/
+.arpy_*

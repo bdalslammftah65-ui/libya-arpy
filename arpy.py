@@ -11,9 +11,23 @@ import sys
 import time
 import traceback
 
+# --- arpy-fix: head ---
+APP_NAME = "LIBYA"
+__version__ = "1.1.0"
+
+
+def _dbg(err, where=""):
+    # يطبع الأخطاء المبتلعة فقط عند ضبط المتغير ARPY_DEBUG=1
+    if os.environ.get("ARPY_DEBUG"):
+        print(f"[arpy-debug] {where}: {type(err).__name__}: {err}", file=sys.stderr)
+
+
 try:
     import arabic_reshaper
-    from bidi.algorithm import get_display
+    try:
+        from bidi.algorithm import get_display
+    except ImportError:
+        from bidi import get_display
 
     def ar_fix(text: str) -> str:
         lines = []
@@ -307,7 +321,7 @@ for _ar, _py in EXTRA_AR_KW.items():
     KEYWORDS.setdefault(_ar, _py)
 
 
-FAMOUS_EXTRA_100 = [('غني', 'rich', 'rich', 'تنسيق الجداول والألوان بالطرفية'), ('شريط_التقدم', 'tqdm', 'tqdm', 'شريط تقدم احترافي للحلقات'), ('تلوين', 'colorama', 'colorama', 'ألوان النصوص في الطرفية'), ('أوامر_احترافية', 'click', 'click', 'بناء أدوات سطر الأوامر'), ('محرر_طرفية', 'prompt_toolkit', 'prompt_toolkit', 'واجهات إدخال تفاعلية بالطرفية'), ('يوتيوب_تحميل', 'yt_dlp', 'yt-dlp', 'تنزيل الفيديو والصوت من المواقع'), ('طلبات_سريعة', 'httpx', 'httpx', 'عميل HTTP متزامن وغير متزامن'), ('اتصال_غير_متزامن', 'aiohttp', 'aiohttp', 'طلبات ويب غير متزامنة عالية السرعة'), ('فاست_ايه_بي_اي', 'fastapi', 'fastapi', 'بناء واجهات برمجة سريعة'), ('فلاسك', 'flask', 'Flask', 'إطار عمل ويب خفيف'), ('جانغو', 'django', 'Django', 'إطار عمل ويب متكامل'), ('خادم_ويب', 'uvicorn', 'uvicorn', 'تشغيل خوادم ASGI السريعة'), ('مقابس_الويب', 'websockets', 'websockets', 'اتصال ثنائي الاتجاه WebSocket'), ('سيلينيوم', 'selenium', 'selenium', 'أتمتة المتصفح'), ('بلاي_رايت', 'playwright', 'playwright', 'أتمتة المتصفح الحديثة'), ('تخطي_حماية', 'cloudscraper', 'cloudscraper', 'تجاوز حماية Cloudflare في الطلبات'), ('وكيل_متصفح', 'fake_useragent', 'fake-useragent', 'توليد User-Agent عشوائي'), ('اكسل', 'openpyxl', 'openpyxl', 'قراءة وكتابة ملفات Excel'), ('بي_دي_اف', 'pypdf', 'pypdf', 'دمج وقراءة ملفات PDF'), ('مستخرج_بي_دي_اف', 'pdfplumber', 'pdfplumber', 'استخراج الجداول والنصوص من PDF'), ('وورد', 'docx', 'python-docx', 'إنشاء وتعديل ملفات Word'), ('باوربوينت', 'pptx', 'python-pptx', 'إنشاء عروض PowerPoint'), ('يامل', 'yaml', 'PyYAML', 'قراءة وكتابة ملفات YAML'), ('تومل', 'tomllib', None, 'قراءة ملفات TOML مدمجة'), ('اكس_ام_ال', 'xmltodict', 'xmltodict', 'تحويل XML إلى قاموس بايثون'), ('كاشف_الترميز', 'chardet', 'chardet', 'معرفة ترميز النصوص والملفات'), ('تحقق_البيانات', 'pydantic', 'pydantic', 'التحقق من صحة هياكل البيانات'), ('حزم_الشبكة', 'scapy', 'scapy', 'تحليل وتوليد حزم الشبكة'), ('اس_اس_اتش', 'paramiko', 'paramiko', 'الاتصال الآمن SSH وتنفيذ الأوامر'), ('دي_ان_اس', 'dnspython', 'dnspython', 'فحص سجلات DNS والنطاقات'), ('تشفير_قوي', 'cryptography', 'cryptography', 'تشفير البيانات والشهادات بأمان'), ('تشفير_متقدم', 'Crypto', 'pycryptodome', 'خوارزميات التشفير AES وRSA'), ('فحص_منافذ', 'nmap', 'python-nmap', 'تشغيل فحص الشبكات Nmap'), ('اوبن_ايه_اي', 'openai', 'openai', 'الاتصال بنماذج OpenAI'), ('جيميناي', 'google.genai', 'google-genai', 'الاتصال بنماذج Google Gemini'), ('محولات_ذكاء', 'transformers', 'transformers', 'نماذج الذكاء الاصطناعي من HuggingFace'), ('بايتورش', 'torch', 'torch', 'التعلم العميق والشبكات العصبية'), ('تعلم_الي', 'sklearn', 'scikit-learn', 'خوارزميات التعلم الآلي'), ('حساب_علمي', 'scipy', 'scipy', 'حسابات علمية وهندسية متقدمة'), ('رسم_بياني', 'matplotlib', 'matplotlib', 'رسم المخططات والبيانات'), ('رسوم_احصائية', 'seaborn', 'seaborn', 'رسوم بيانية إحصائية متقدمة'), ('رؤية_حاسوبية', 'cv2', 'opencv-python', 'معالجة الصور والفيديو'), ('قراءة_صور', 'pytesseract', 'pytesseract', 'استخراج النص من الصور OCR'), ('نطق_نص', 'gtts', 'gTTS', 'تحويل النص إلى صوت MP3'), ('فهم_صوت', 'speech_recognition', 'SpeechRecognition', 'تحويل الصوت إلى نص'), ('صوتيات', 'pydub', 'pydub', 'تعديل وقص الملفات الصوتية'), ('فيديو', 'moviepy', 'moviepy', 'تحرير ومونتاج الفيديو'), ('قواعد_ORM', 'sqlalchemy', 'SQLAlchemy', 'إدارة قواعد البيانات باحترافية'), ('مونغو', 'pymongo', 'pymongo', 'الاتصال بقواعد MongoDB'), ('ريديس', 'redis', 'redis', 'التخزين المؤقت السريع Redis'), ('بوستغريس', 'psycopg2', 'psycopg2-binary', 'الاتصال بقواعد PostgreSQL'), ('ماي_اس_كيو_ال', 'mysql.connector', 'mysql-connector-python', 'الاتصال بقواعد MySQL'), ('اختبارات', 'pytest', 'pytest', 'كتابة وتشغيل اختبارات الأكواد'), ('منسق_كود', 'black', 'black', 'تنسيق كود بايثون تلقائياً'), ('مدقق_سريع', 'ruff', 'ruff', 'فحص وتدقيق الكود بسرعة فائقة'), ('فحص_انواع', 'mypy', 'mypy', 'فحص توافق أنواع المتغيرات'), ('مراقب_ملفات', 'watchdog', 'watchdog', 'مراقبة تغييرات الملفات لحظياً'), ('مجدول', 'schedule', 'schedule', 'جدولة تشغيل المهام دورياً'), ('مجدول_متقدم', 'apscheduler', 'APScheduler', 'جدولة مهام مرنة ومتقدمة'), ('مراقبة_نظام', 'psutil', 'psutil', 'مراقبة المعالج والرام والعمليات'), ('متغيرات_بيئة', 'dotenv', 'python-dotenv', 'قراءة إعدادات .env بأمان'), ('تواريخ_سهلة', 'arrow', 'arrow', 'التعامل البسيط مع التواريخ'), ('بيانات_وهمية', 'faker', 'Faker', 'توليد أسماء وإيميلات وهمية للاختبار'), ('رمز_استجابة', 'qrcode', 'qrcode', 'توليد صور QR Code'), ('قارئ_باركود', 'pyzbar', 'pyzbar', 'قراءة الباركود وQR من الصور'), ('ايموجي', 'emoji', 'emoji', 'إضافة وتحويل الإيموجي في النصوص'), ('تنسيق_بشري', 'humanize', 'humanize', 'عرض الأرقام والأحجام بشكل مقروء'), ('اعادة_محاولة', 'tenacity', 'tenacity', 'إعادة محاولة المهام الفاشلة تلقائياً'), ('تخزين_مؤقت', 'cachetools', 'cachetools', 'تخزين نتائج الدوال في الذاكرة'), ('معالجة_متوازية', 'joblib', 'joblib', 'تسريع الحسابات وحفظ النماذج'), ('شبكات_رسوم', 'networkx', 'networkx', 'تحليل الشبكات والعلاقات البيانية'), ('مواقع_جغرافية', 'geopy', 'geopy', 'حساب المسافات والإحداثيات الجغرافية'), ('ارقام_هواتف', 'phonenumbers', 'phonenumbers', 'فحص وتنسيق أرقام الهواتف الدولية'), ('ترجمة_نصوص', 'deep_translator', 'deep-translator', 'ترجمة النصوص بين اللغات'), ('جداول_سريعة', 'polars', 'polars', 'معالجة الجداول الضخمة بسرعة فائقة'), ('دك_دي_بي', 'duckdb', 'duckdb', 'قاعدة بيانات تحليلية سريعة في الذاكرة'), ('ستريمليت', 'streamlit', 'streamlit', 'بناء تطبيقات ويب للبيانات بسرعة'), ('غراديو', 'gradio', 'gradio', 'إنشاء واجهات ويب لنماذج الذكاء'), ('نايس_جوي', 'nicegui', 'nicegui', 'واجهات ويب حديثة بلغة بايثون'), ('باي_جيم', 'pygame', 'pygame', 'تطوير الألعاب ثنائية الأبعاد'), ('تخمين_نص', 'rapidfuzz', 'rapidfuzz', 'البحث الضبابي ومقارنة تشابه النصوص'), ('تنظيف_اتش_تي_ام_ال', 'lxml', 'lxml', 'تحليل XML وHTML بسرعة عالية'), ('تحليل_روابط', 'urllib.parse', None, 'تقسيم وتعديل الروابط مدمجة'), ('مقارنة_نصوص', 'difflib', None, 'مقارنة الفروقات بين نصين مدمجة'), ('ضغط_ملفات', 'zipfile', None, 'إنشاء وفك ملفات ZIP مدمجة'), ('ضغط_جي_زيب', 'gzip', None, 'ضغط وفك gzip مدمجة'), ('تغليف_مؤقت', 'tempfile', None, 'إنشاء ملفات ومجلدات مؤقتة مدمجة'), ('انواع_بيانات', 'dataclasses', None, 'إنشاء كلاسات بيانات مختصرة مدمجة'), ('تعداد', 'enum', None, 'تعريف الثوابت المرقمة Enum مدمجة'), ('سجلات_النظام', 'logging', None, 'تسجيل أحداث وأخطاء البرنامج مدمجة'), ('تحليل_وسطاء', 'argparse', None, 'قراءة خيارات سطر الأوامر مدمجة'), ('نسخ_عميق', 'copy', None, 'نسخ الكائنات والقوائم بعمق مدمجة'), ('طباعة_منسقة', 'pprint', None, 'طباعة القواميس المعقدة بوضوح مدمجة'), ('احصاء_مدمج', 'statistics', None, 'المتوسط والوسيط والانحراف مدمجة'), ('كسور_دقيقة', 'decimal', None, 'حسابات مالية دقيقة بدون أخطاء عشرية مدمجة'), ('ادوات_تكرار', 'itertools', None, 'توليد التباديل والتوافيق والتكرار مدمجة'), ('ادوات_دوال', 'functools', None, 'تسريع الدوال وتمريرها مدمجة'), ('هياكل_بيانات', 'collections', None, 'عداد العناصر والقوائم السريعة مدمجة'), ('تفاعلات_النظام', 'platform', None, 'معرفة نوع المعالج والنظام مدمجة'), ('ملفات_كونفج', 'configparser', None, 'قراءة وكتابة ملفات INI مدمجة'), ('اختبار_مدمج', 'unittest', None, 'إطار الاختبارات المدمج في بايثون')]
+FAMOUS_EXTRA_100 = [('غني', 'rich', 'rich', 'تنسيق الجداول والألوان بالطرفية'), ('شريط_التقدم', 'tqdm', 'tqdm', 'شريط تقدم احترافي للحلقات'), ('تلوين', 'colorama', 'colorama', 'ألوان النصوص في الطرفية'), ('أوامر_احترافية', 'click', 'click', 'بناء أدوات سطر الأوامر'), ('محرر_طرفية', 'prompt_toolkit', 'prompt_toolkit', 'واجهات إدخال تفاعلية بالطرفية'), ('يوتيوب_تحميل', 'yt_dlp', 'yt-dlp', 'تنزيل الفيديو والصوت من المواقع'), ('طلبات_سريعة', 'httpx', 'httpx', 'عميل HTTP متزامن وغير متزامن'), ('اتصال_غير_متزامن', 'aiohttp', 'aiohttp', 'طلبات ويب غير متزامنة عالية السرعة'), ('فاست_ايه_بي_اي', 'fastapi', 'fastapi', 'بناء واجهات برمجة سريعة'), ('فلاسك', 'flask', 'Flask', 'إطار عمل ويب خفيف'), ('جانغو', 'django', 'Django', 'إطار عمل ويب متكامل'), ('خادم_ويب', 'uvicorn', 'uvicorn', 'تشغيل خوادم ASGI السريعة'), ('مقابس_الويب', 'websockets', 'websockets', 'اتصال ثنائي الاتجاه WebSocket'), ('سيلينيوم', 'selenium', 'selenium', 'أتمتة المتصفح'), ('بلاي_رايت', 'playwright', 'playwright', 'أتمتة المتصفح الحديثة'), ('تخطي_حماية', 'cloudscraper', 'cloudscraper', 'تجاوز حماية Cloudflare في الطلبات'), ('وكيل_متصفح', 'fake_useragent', 'fake-useragent', 'توليد User-Agent عشوائي'), ('اكسل', 'openpyxl', 'openpyxl', 'قراءة وكتابة ملفات Excel'), ('بي_دي_اف', 'pypdf', 'pypdf', 'دمج وقراءة ملفات PDF'), ('مستخرج_بي_دي_اف', 'pdfplumber', 'pdfplumber', 'استخراج الجداول والنصوص من PDF'), ('وورد', 'docx', 'python-docx', 'إنشاء وتعديل ملفات Word'), ('باوربوينت', 'pptx', 'python-pptx', 'إنشاء عروض PowerPoint'), ('يامل', 'yaml', 'PyYAML', 'قراءة وكتابة ملفات YAML'), ('تومل_مدمج', 'tomllib', None, 'قراءة ملفات TOML مدمجة'), ('اكس_ام_ال_قاموس', 'xmltodict', 'xmltodict', 'تحويل XML إلى قاموس بايثون'), ('كاشف_الترميز', 'chardet', 'chardet', 'معرفة ترميز النصوص والملفات'), ('تحقق_البيانات', 'pydantic', 'pydantic', 'التحقق من صحة هياكل البيانات'), ('حزم_الشبكة', 'scapy', 'scapy', 'تحليل وتوليد حزم الشبكة'), ('اس_اس_اتش', 'paramiko', 'paramiko', 'الاتصال الآمن SSH وتنفيذ الأوامر'), ('دي_ان_اس', 'dnspython', 'dnspython', 'فحص سجلات DNS والنطاقات'), ('تشفير_قوي', 'cryptography', 'cryptography', 'تشفير البيانات والشهادات بأمان'), ('تشفير_بيكريبتودوم', 'Crypto', 'pycryptodome', 'خوارزميات التشفير AES وRSA'), ('فحص_منافذ', 'nmap', 'python-nmap', 'تشغيل فحص الشبكات Nmap'), ('اوبن_ايه_اي', 'openai', 'openai', 'الاتصال بنماذج OpenAI'), ('جيميناي', 'google.genai', 'google-genai', 'الاتصال بنماذج Google Gemini'), ('محولات_ذكاء', 'transformers', 'transformers', 'نماذج الذكاء الاصطناعي من HuggingFace'), ('بايتورش', 'torch', 'torch', 'التعلم العميق والشبكات العصبية'), ('تعلم_الي', 'sklearn', 'scikit-learn', 'خوارزميات التعلم الآلي'), ('حساب_علمي', 'scipy', 'scipy', 'حسابات علمية وهندسية متقدمة'), ('رسم_بياني', 'matplotlib', 'matplotlib', 'رسم المخططات والبيانات'), ('رسوم_احصائية', 'seaborn', 'seaborn', 'رسوم بيانية إحصائية متقدمة'), ('رؤية_حاسوبية', 'cv2', 'opencv-python', 'معالجة الصور والفيديو'), ('قراءة_صور', 'pytesseract', 'pytesseract', 'استخراج النص من الصور OCR'), ('نطق_نص', 'gtts', 'gTTS', 'تحويل النص إلى صوت MP3'), ('فهم_صوت', 'speech_recognition', 'SpeechRecognition', 'تحويل الصوت إلى نص'), ('صوتيات', 'pydub', 'pydub', 'تعديل وقص الملفات الصوتية'), ('فيديو', 'moviepy', 'moviepy', 'تحرير ومونتاج الفيديو'), ('قواعد_ORM', 'sqlalchemy', 'SQLAlchemy', 'إدارة قواعد البيانات باحترافية'), ('مونغو', 'pymongo', 'pymongo', 'الاتصال بقواعد MongoDB'), ('ريديس', 'redis', 'redis', 'التخزين المؤقت السريع Redis'), ('بوستغريس', 'psycopg2', 'psycopg2-binary', 'الاتصال بقواعد PostgreSQL'), ('ماي_اس_كيو_ال', 'mysql.connector', 'mysql-connector-python', 'الاتصال بقواعد MySQL'), ('اختبارات', 'pytest', 'pytest', 'كتابة وتشغيل اختبارات الأكواد'), ('منسق_كود', 'black', 'black', 'تنسيق كود بايثون تلقائياً'), ('مدقق_سريع', 'ruff', 'ruff', 'فحص وتدقيق الكود بسرعة فائقة'), ('فحص_انواع', 'mypy', 'mypy', 'فحص توافق أنواع المتغيرات'), ('مراقب_ملفات', 'watchdog', 'watchdog', 'مراقبة تغييرات الملفات لحظياً'), ('مجدول', 'schedule', 'schedule', 'جدولة تشغيل المهام دورياً'), ('مجدول_متقدم', 'apscheduler', 'APScheduler', 'جدولة مهام مرنة ومتقدمة'), ('مراقبة_نظام', 'psutil', 'psutil', 'مراقبة المعالج والرام والعمليات'), ('متغيرات_بيئة', 'dotenv', 'python-dotenv', 'قراءة إعدادات .env بأمان'), ('تواريخ_سهلة', 'arrow', 'arrow', 'التعامل البسيط مع التواريخ'), ('بيانات_وهمية', 'faker', 'Faker', 'توليد أسماء وإيميلات وهمية للاختبار'), ('رمز_استجابة', 'qrcode', 'qrcode', 'توليد صور QR Code'), ('قارئ_باركود', 'pyzbar', 'pyzbar', 'قراءة الباركود وQR من الصور'), ('ايموجي', 'emoji', 'emoji', 'إضافة وتحويل الإيموجي في النصوص'), ('تنسيق_بشري', 'humanize', 'humanize', 'عرض الأرقام والأحجام بشكل مقروء'), ('اعادة_محاولة', 'tenacity', 'tenacity', 'إعادة محاولة المهام الفاشلة تلقائياً'), ('تخزين_مؤقت', 'cachetools', 'cachetools', 'تخزين نتائج الدوال في الذاكرة'), ('معالجة_متوازية', 'joblib', 'joblib', 'تسريع الحسابات وحفظ النماذج'), ('شبكات_رسوم', 'networkx', 'networkx', 'تحليل الشبكات والعلاقات البيانية'), ('مواقع_جغرافية', 'geopy', 'geopy', 'حساب المسافات والإحداثيات الجغرافية'), ('ارقام_هواتف', 'phonenumbers', 'phonenumbers', 'فحص وتنسيق أرقام الهواتف الدولية'), ('ترجمة_نصوص', 'deep_translator', 'deep-translator', 'ترجمة النصوص بين اللغات'), ('جداول_سريعة', 'polars', 'polars', 'معالجة الجداول الضخمة بسرعة فائقة'), ('دك_دي_بي', 'duckdb', 'duckdb', 'قاعدة بيانات تحليلية سريعة في الذاكرة'), ('ستريمليت', 'streamlit', 'streamlit', 'بناء تطبيقات ويب للبيانات بسرعة'), ('غراديو', 'gradio', 'gradio', 'إنشاء واجهات ويب لنماذج الذكاء'), ('نايس_جوي', 'nicegui', 'nicegui', 'واجهات ويب حديثة بلغة بايثون'), ('باي_جيم', 'pygame', 'pygame', 'تطوير الألعاب ثنائية الأبعاد'), ('تخمين_نص', 'rapidfuzz', 'rapidfuzz', 'البحث الضبابي ومقارنة تشابه النصوص'), ('تنظيف_اتش_تي_ام_ال', 'lxml', 'lxml', 'تحليل XML وHTML بسرعة عالية'), ('تحليل_روابط', 'urllib.parse', None, 'تقسيم وتعديل الروابط مدمجة'), ('مقارنة_نصوص', 'difflib', None, 'مقارنة الفروقات بين نصين مدمجة'), ('ضغط_ملفات', 'zipfile', None, 'إنشاء وفك ملفات ZIP مدمجة'), ('ضغط_جي_زيب', 'gzip', None, 'ضغط وفك gzip مدمجة'), ('تغليف_مؤقت', 'tempfile', None, 'إنشاء ملفات ومجلدات مؤقتة مدمجة'), ('انواع_بيانات', 'dataclasses', None, 'إنشاء كلاسات بيانات مختصرة مدمجة'), ('تعداد', 'enum', None, 'تعريف الثوابت المرقمة Enum مدمجة'), ('سجلات_النظام', 'logging', None, 'تسجيل أحداث وأخطاء البرنامج مدمجة'), ('تحليل_وسطاء', 'argparse', None, 'قراءة خيارات سطر الأوامر مدمجة'), ('نسخ_عميق', 'copy', None, 'نسخ الكائنات والقوائم بعمق مدمجة'), ('طباعة_منسقة', 'pprint', None, 'طباعة القواميس المعقدة بوضوح مدمجة'), ('احصاء_مدمج', 'statistics', None, 'المتوسط والوسيط والانحراف مدمجة'), ('كسور_دقيقة', 'decimal', None, 'حسابات مالية دقيقة بدون أخطاء عشرية مدمجة'), ('ادوات_تكرار', 'itertools', None, 'توليد التباديل والتوافيق والتكرار مدمجة'), ('ادوات_دوال', 'functools', None, 'تسريع الدوال وتمريرها مدمجة'), ('هياكل_بيانات', 'collections', None, 'عداد العناصر والقوائم السريعة مدمجة'), ('تفاعلات_النظام', 'platform', None, 'معرفة نوع المعالج والنظام مدمجة'), ('ملفات_كونفج', 'configparser', None, 'قراءة وكتابة ملفات INI مدمجة'), ('اختبار_مدمج', 'unittest', None, 'إطار الاختبارات المدمج في بايثون')]
 _seen_imps = {x[1] for x in FAMOUS_100}
 for _item in FAMOUS_EXTRA_100:
     if _item[1] not in _seen_imps:
@@ -510,11 +524,46 @@ def colorize_code(code: str) -> str:
     return TOKEN_RE.sub(repl, code)
 
 
+# --- arpy-fix: transpiler ---
+def _tr_code(code: str) -> str:
+    code = code.translate(CHAR_NORM)
+    return PATTERN.sub(lambda m: ALL_MAP[m.group(1)], code)
+
+
+_FEXPR_RE = re.compile(r"(?<!\{)\{(?!\{)([^{}]+)\}(?!\})")
+_FPREFIX_RE = re.compile(r"(?<![\w])([A-Za-z]{1,3})$")
+_DEDENT_RE = re.compile(r"^(?:elif\b|else\s*:|except\b|finally\s*:)")
+
+
+def _tr_expr(expr: str) -> str:
+    inner = []
+
+    def h(m):
+        inner.append(m.group(0))
+        return f"__ES_{len(inner) - 1}__"
+
+    t = _tr_code(STR_PATTERN.sub(h, expr))
+    for i, s in enumerate(inner):
+        t = t.replace(f"__ES_{i}__", s, 1)
+    return t
+
+
+def _is_fstring_prefix(before: str) -> bool:
+    m = _FPREFIX_RE.search(before)
+    if not m:
+        return False
+    p = m.group(1).lower()
+    return "f" in p and set(p) <= set("frbu")
+
+
 def translate_line(line: str) -> str:
     strings = []
 
     def hide_str(m):
-        strings.append(m.group(0))
+        s = m.group(0)
+        if _is_fstring_prefix(m.string[: m.start()]):
+            s = _FEXPR_RE.sub(lambda mm: "{" + _tr_expr(mm.group(1)) + "}", s)
+        strings.append(s)
         return f"__STR_{len(strings) - 1}__"
 
     temp = STR_PATTERN.sub(hide_str, line)
@@ -523,14 +572,55 @@ def translate_line(line: str) -> str:
         comment_part = "#" + comment_part
     else:
         code_part, comment_part = temp, ""
-
-    code_part = code_part.translate(CHAR_NORM)
-    code_part = PATTERN.sub(lambda m: ALL_MAP[m.group(1)], code_part)
-    temp = code_part + comment_part
-
+    temp = _tr_code(code_part) + comment_part
     for i, s in enumerate(strings):
         temp = temp.replace(f"__STR_{i}__", s, 1)
     return temp
+
+
+def _scan_triple(line: str, state=None):
+    # يتتبع النصوص الثلاثية متعددة الأسطر. يرجع (الحالة, بداية_فتح_غير_مغلق, نهاية_إغلاق_حالة_البداية)
+    started_in = bool(state)
+    i, n = 0, len(line)
+    quote = open_at = close_at = None
+    while i < n:
+        ch = line[i]
+        if state:
+            if ch == "\\":
+                i += 2
+                continue
+            if line.startswith(state, i):
+                state, open_at = None, None
+                i += 3
+                if started_in and close_at is None:
+                    close_at = i
+                continue
+            i += 1
+            continue
+        if quote:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch == "#":
+            break
+        if line.startswith('"' * 3, i) or line.startswith("'" * 3, i):
+            state, open_at = line[i:i + 3], i
+            i += 3
+            continue
+        if ch in "\"'":
+            quote = ch
+        i += 1
+    return state, open_at, close_at
+
+
+def _code_part(s: str) -> str:
+    hidden = STR_PATTERN.sub(lambda m: "_" * len(m.group(0)), s)
+    k = hidden.find("#")
+    return s if k < 0 else s[:k]
 
 
 
@@ -547,31 +637,74 @@ def _save_session(buf):
             SESSION_FILE.write_text("\n".join(buf), encoding="utf-8")
         elif SESSION_FILE.exists():
             SESSION_FILE.unlink()
-    except Exception:
-        pass
+    except Exception as _e:
+        _dbg(_e, "save_session")
+
+# --- arpy-fix: autofix ---
+_W = r"[\w\u0600-\u06FF]+"
+_DEF_PATS = (
+    re.compile(rf"({_W})\s*(?:\*\*|//|>>|<<|[-+*/%@&|^])?=(?!=)"),
+    re.compile(rf"(?:def|دالة)\s+({_W})"),
+    re.compile(rf"(?:for|لكل)\s+({_W}(?:\s*,\s*{_W})*)"),
+    re.compile(rf"(?:as|باسم)\s+({_W})"),
+    re.compile(rf"(?:import|استورد|استيراد)\s+({_W}(?:\s*,\s*{_W})*)"),
+)
+_PARAMS_RE = re.compile(rf"(?:def|دالة)\s+{_W}\s*\(([^)]*)\)")
+
+
+def _mask_non_code(src: str) -> str:
+    masked = STR_PATTERN.sub(lambda m: " " * len(m.group(0)), src)
+    return re.sub(r"#[^\n]*", lambda m: " " * len(m.group(0)), masked)
+
+
+def _user_names(masked: str) -> set:
+    names = set()
+    for pat in _DEF_PATS:
+        for m in pat.finditer(masked):
+            names.update(x.strip() for x in m.group(1).split(","))
+    for m in _PARAMS_RE.finditer(masked):
+        for part in m.group(1).split(","):
+            names.add(part.split("=")[0].strip().lstrip("*"))
+    return {n for n in names if n}
+
+
+def _is_single_stmt(code: str) -> bool:
+    return len([l for l in (code or "").splitlines() if l.strip()]) == 1
+
 
 def _auto_fix_kw(src_line: str):
-    words = re.findall(r"[\u0600-\u06FF_]+", src_line or "")
-    for w in words:
-        if w not in ALL_MAP:
-            m = _difflib.get_close_matches(w, list(ALL_MAP.keys()), n=1, cutoff=0.72)
-            if m:
-                fixed = re.sub(rf"(?<![\u0600-\u06FF_]){re.escape(w)}(?![\u0600-\u06FF_])", m[0], src_line, count=1)
-                return fixed, w, m[0]
+    # يقترح تصحيح كلمة مفتاحية عربية مكتوبة خطأً؛ لا يلمس النصوص ولا التعليقات ولا أسماء المستخدم
+    src = src_line or ""
+    masked = _mask_non_code(src)
+    skip = _user_names(masked)
+    keys = list(ALL_MAP.keys())
+    for m in re.finditer(_W, masked):
+        w = m.group(0)
+        if w in ALL_MAP or w in skip or not re.fullmatch(r"[\u0600-\u06FF_]+", w):
+            continue
+        close = _difflib.get_close_matches(w, keys, n=1, cutoff=0.8)
+        if close:
+            return src[: m.start()] + close[0] + src[m.end():], w, close[0]
     return None, None, None
+
 
 def _suggest_kw_for_line(src_line: str) -> str:
     _, w, m = _auto_fix_kw(src_line)
     return f" | هل تقصد: {m}؟" if m else ""
 
+# --- arpy-fix: transpile ---
 def transpile(ar_code: str) -> str:
     ar_code = INVIS_RE.sub("", ar_code)
     lines = ar_code.splitlines()
     use_end_blocks = any(l.strip() == "نهاية" for l in lines)
     out = []
     indent = 0
-
+    state = None
     for raw in lines:
+        if state:  # السطر داخل نص ثلاثي متعدد الأسطر: يبقى كما هو
+            state, _, close_at = _scan_triple(raw, state)
+            out.append(raw if close_at is None else raw[:close_at] + translate_line(raw[close_at:]))
+            continue
         s = raw.strip()
         if not s:
             out.append("")
@@ -579,18 +712,16 @@ def transpile(ar_code: str) -> str:
         if s == "نهاية":
             indent = max(0, indent - 1)
             continue
+        state, open_at, _ = _scan_triple(s, None)
+        tr_s = translate_line(s) if open_at is None else translate_line(s[:open_at]) + s[open_at:]
         if use_end_blocks:
-            tr_s = translate_line(s)
-            if tr_s.startswith(("elif ", "else:", "except", "finally:")):
+            if _DEDENT_RE.match(tr_s):
                 indent = max(0, indent - 1)
-            py_line = ("    " * indent) + tr_s
-            out.append(py_line)
-            if s.endswith(":"):
+            out.append(("    " * indent) + tr_s)
+            if state is None and _code_part(s).rstrip().endswith(":"):
                 indent += 1
         else:
-            leading = raw[: len(raw) - len(raw.lstrip())]
-            out.append(leading + translate_line(s))
-
+            out.append(raw[: len(raw) - len(raw.lstrip())] + tr_s)
     return "\n".join(out)
 
 
@@ -647,9 +778,9 @@ def run_arabic(ar_code: str, show_only: bool = False, ns: dict | None = None, _r
         print(f"{C_KW}│ {RESET}{C_INFO}⏱ {_time.perf_counter() - _t0:.4f}s{RESET}")
         print(f"{C_KW}╰──{RESET}")
     except Exception as e:
-        if not _retry and isinstance(e, NameError):
+        if not _retry and isinstance(e, NameError) and _is_single_stmt(ar_code):
             fixed, w_old, w_new = _auto_fix_kw(ar_code)
-            if fixed and fixed != ar_code:
+            if fixed and fixed != ar_code and getattr(e, "name", None) in (None, w_old):
                 print(f"{C_KW}│ {RESET}{C_INFO}✨ {ar_fix(f'{w_old} ← {w_new}')}{RESET}")
                 return run_arabic(fixed, show_only=show_only, ns=ns, _retry=True)
         tb = traceback.extract_tb(e.__traceback__)
@@ -870,6 +1001,7 @@ def cmd_diag():
         mem_info = "غير متاح"
     saved = len(list(SCRIPTS_DIR.glob("*.arpy"))) if SCRIPTS_DIR.exists() else 0
     print(f"{C_INFO}{ar_fix('=== تشخيص الهاتف والأداة ===')}{RESET}")
+    print(f"  {APP_NAME} (arpy) v{__version__}")
     print(f"  {ar_fix('إصدار بايثون:')} {sys.version.split()[0]}")
     print(f"  {ar_fix('المساحة الحرة:')} {free_gb:.2f} GB")
     print(f"  {ar_fix('الرام المتاحة:')} {mem_info}")
@@ -1286,20 +1418,39 @@ def bump_stat(key: str):
         data = json.loads(STATS_FILE.read_text(encoding="utf-8")) if STATS_FILE.exists() else {}
         data[key] = data.get(key, 0) + 1
         STATS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    except Exception:
-        pass
+    except Exception as _e:
+        _dbg(_e, "bump_stat")
 
 
+# --- arpy-fix: install_cmd ---
 def cmd_install_cmd(name: str):
+    import shlex
     fp = resolve_file(name)
     if not fp:
         print(f"{C_ERR}{ar_fix(f'لم يتم العثور على الملف: {name}')}{RESET}")
         return
     cmd_name = input(ar_fix(f"اكتب اسم الأمر المختصر في Termux (مثلاً {fp.stem}): ")).strip() or fp.stem
+    if not re.fullmatch(r"\w[\w.\-]{0,40}", cmd_name):
+        print(f"{C_ERR}{ar_fix('اسم الأمر غير صالح: استخدم حروفاً وأرقاماً و - _ . فقط، بدون مسافات أو /')}{RESET}")
+        return
     bin_dir = Path(os.environ.get("PREFIX", "/data/data/com.termux/files/usr")) / "bin"
     target = bin_dir / cmd_name
-    runner = f'python3 "{Path(__file__).resolve()}" "{fp}"' if fp.suffix == ".arpy" else f'python3 "{fp}" "$@"'
-    target.write_text(f"#!/data/data/com.termux/files/usr/bin/sh\nexec {runner}\n", encoding="utf-8")
+    marker = "# arpy-launcher"
+    mine = False
+    if target.exists():
+        try:
+            mine = marker in target.read_text(encoding="utf-8", errors="ignore")
+        except Exception as _e:
+            _dbg(_e, "install_cmd")
+    if (target.exists() or shutil.which(cmd_name)) and not mine:
+        print(f"{C_ERR}{ar_fix(f'الأمر {cmd_name} موجود مسبقاً وليس من arpy. اختر اسماً آخر.')}{RESET}")
+        return
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    me = shlex.quote(str(Path(__file__).resolve()))
+    q = shlex.quote(str(fp))
+    runner = f'python3 {me} {q} "$@"' if fp.suffix == ".arpy" else f'python3 {q} "$@"'
+    sh = shutil.which("sh") or "/bin/sh"
+    target.write_text(f"#!{sh}\n{marker}\nexec {runner}\n", encoding="utf-8")
     target.chmod(0o755)
     print(f"{C_KW}{ar_fix(f'تم التثبيت! يمكنك الآن تشغيله من Termux مباشرة بكتابة: {cmd_name}')}{RESET}")
 
@@ -1814,13 +1965,14 @@ def main():
         if arg1 in ("-h", "--help"):
             print(ar_fix("الاستخدام: arpy [ملف.ar | -c 'كود' | --export ملف.ar]"))
             return
+        sys.argv = sys.argv[1:]  # ليرى السكربت وسائطه هو
         with open(arg1, "r", encoding="utf-8") as f:
             run_arabic(f.read())
         return
 
     print("\033[3J\033[2J\033[H", end="", flush=True)
     show_banner()
-    print(f"{C_INFO}{ar_fix('اكتب 000 للتعريف الشامل، أو مساعدة أو دليل، ونفذ للتشغيل')}{RESET}")
+    print(f"{C_INFO}{ar_fix('اكتب 000 للتعريف الشامل، أو مساعدة أو دليل أو سكربتات، ونفذ للتشغيل')}{RESET}")
     buffer = []
     if SESSION_FILE.exists():
         try:
@@ -1828,8 +1980,8 @@ def main():
             if saved:
                 buffer = saved
                 print(f"{C_INFO}{ar_fix(f'[استرجاع] تم تحميل {len(buffer)} أسطر من الجلسة السابقة (اكتب مسح لتصفيرها).')}{RESET}")
-        except Exception:
-            pass
+        except Exception as _e:
+            _dbg(_e, "load_session")
     repl_mode = True
     repl_ns = {"__name__": "__main__"}
     last_cmd = ""
